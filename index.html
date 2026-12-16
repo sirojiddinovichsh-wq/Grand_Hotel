@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Hotel & Restaurant v10.0 — Boshqaruv Tizimi</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --surface: #111827;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #3b82f6;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+  body.light {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body { background: var(--bg); color: var(--text); transition: 0.25s; min-height: 100vh; }
+
+  /* KIRISH EKRANI */
+  .auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(rgba(9,13,22,0.78), rgba(9,13,22,0.88)),
+                url('https://unsplash.com') center/cover;
+    padding: 20px;
+  }
+  .auth-box {
+    background: #111827;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    text-align: center;
+  }
+  .auth-box h1 { color: #f59e0b; font-size: 24px; margin-bottom: 6px; }
+  .auth-box p { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+  .auth-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .auth-tab {
+    flex: 1; padding: 10px; border: 1px solid #334155; background: #1e293b;
+    color: #fff; border-radius: 8px; cursor: pointer; font-weight: 600;
+  }
+  .auth-tab.active { background: #3b82f6; border-color: #3b82f6; }
+
+  /* YUQORI NAVIGATSIYA */
+  .navbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px;
+  }
+  .brand { font-weight: 800; font-size: 18px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nav-btn {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .nav-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* UMUMIY ELEMENTLAR */
+  .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+  .hero {
+    border-radius: 16px; overflow: hidden; position: relative; height: 420px;
+    background: linear-gradient(to top, rgba(9,13,22,0.92), rgba(9,13,22,0.2)),
+                url('https://unsplash.com') center/cover;
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 32px; color: #fff;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-bottom: 16px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  input, select {
+    width: 100%; padding: 10px 12px; margin: 6px 0 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px;
+  }
+  .btn {
+    padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer;
+    font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-warning { background: var(--accent); color: #000; }
+  .badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .badge-free { background: rgba(16,185,129,0.2); color: #10b981; }
+  .badge-busy { background: rgba(239,68,68,0.2); color: #ef4444; }
+  .badge-lux { background: rgba(245,158,11,0.2); color: #f59e0b; }
+  .badge-eco { background: rgba(59,130,246,0.2); color: #3b82f6; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .food-img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; background: #0f172a; }
+  .bar-bg { background: var(--bg); height: 22px; border-radius: 8px; overflow: hidden; margin: 6px 0 14px; }
+  .bar-fill { height: 100%; transition: 0.4s; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- 1. KIRISH EKRANI -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-box">
+    <h1>🏨 GRAND HOTEL & RESTAURANT</h1>
+    <p>v10.0 Enterprise Boshqaruv Tizimi</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabClient" onclick="switchAuth('client')">👤 Mijoz bo'limi</button>
+      <button class="auth-tab" id="tabAdmin" onclick="switchAuth('admin')">🔑 Admin paneli</button>
+    </div>
+
+    <div id="clientLoginBox">
+      <p style="margin-bottom:16px; color:#cbd5e1;">Mijozlar ro'yxatdan o'tmasdan to'g'ridan-to'g'ri kirib xona band qilishi va menyudan foydalanishi mumkin.</p>
+      <button class="btn btn-success" style="width:100%; justify-content:center; padding:12px;" onclick="loginClient()">
+        🚪 Mijoz sifatida kirish
+      </button>
+    </div>
+
+    <div id="adminLoginBox" class="hidden">
+      <input type="text" id="adminUser" placeholder="Login (admin)" style="background:#1e293b; color:#fff;">
+      <input type="password" id="adminPass" placeholder="Parol (1234)" style="background:#1e293b; color:#fff;">
+      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="loginAdmin()">
+        🔓 Admin paneliga kirish
+      </button>
+      <p id="authErr" style="color:#ef4444; margin-top:10px; font-size:13px;"></p>
+    </div>
+  </div>
+</div>
+
+<!-- 2. ASOSIY ILOVA -->
+<div id="appScreen" class="hidden">
+  <nav class="navbar">
+    <div class="brand">🏨 GRAND HOTEL <span id="roleBadge" class="badge badge-lux"></span></div>
+    <div class="nav-links" id="navLinks"></div>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="toggleTheme()" id="themeBtn">☀️ Kunduzgi</button>
+      <button class="btn btn-danger" style="padding:7px 12px; font-size:13px;" onclick="logout()">Chiqish</button>
+    </div>
+  </nav>
+
+  <div class="container" id="mainContent"></div>
+</div>
+
+<script>
+// BOSHLANG'ICH MA'LUMOTLAR
+const defaultRooms = Array.from({length: 15}, (_, i) => {
+  const num = 101 + i;
+  const isLux = num >= 109;
+  return {
+    num,
+    type: isLux ? 'Lyuks' : 'Ekonom',
+    price: isLux ? 450000 : 200000,
+    guest: '',
+    phone: '',
+    days: 0,
+    total: 0,
+    paid: 0,
+    freeUsed: 0
+  };
+});
+
+const menuData = {
+  "Asosiy taomlar": [
+    { name: "To'y oshi (salat va non bilan)", origin: "Milliy", price: 45000, img: "https://unsplash.com" },
+    { name: "Qozon kabob (kartoshka bilan)", origin: "Milliy", price: 75000, img: "https://unsplash.com" },
+    { name: "Manti (5 dona, qaymoq bilan)", origin: "Milliy", price: 35000, img: "https://unsplash.com" },
+    { name: "Qiyma va jaz shashlik (2 six)", origin: "Milliy", price: 65000, img: "https://unsplash.com" },
+    { name: "Norin (qazi va sho'rva bilan)", origin: "Milliy", price: 48000, img: "https://unsplash.com" },
+    { name: "Ribeye Steyk (qora murchli sous)", origin: "Yevropa", price: 120000, img: "https://unsplash.com" },
+    { name: "Italiya Karbonara pastasi", origin: "Yevropa", price: 55000, img: "https://unsplash.com" },
+    { name: "Grilda pishirilgan Losos balig'i", origin: "Yevropa", price: 95000, img: "https://unsplash.com" }
+  ],
+  "Salatlar": [
+    { name: "Achichuk (pomidor-bodring)", origin: "Milliy", price: 18000, img: "https://unsplash.com" },
+    { name: "Bahor salati (ko'katlar bilan)", origin: "Milliy", price: 20000, img: "https://unsplash.com" },
+    { name: "Suzmali baqlajon salati", origin: "Milliy", price: 25000, img: "https://unsplash.com" },
+    { name: "Sezar salati (tovuq go'shti bilan)", origin: "Yevropa", price: 38000, img: "https://unsplash.com" },
+    { name: "Grek salati (Feta pishlog'i bilan)", origin: "Yevropa", price: 34000, img: "https://unsplash.com" },
+    { name: "Kapreze (Motsarella va rayhon)", origin: "Yevropa", price: 40000, img: "https://unsplash.com" },
+    { name: "Issiq mol go'shtli salat", origin: "Yevropa", price: 48000, img: "https://unsplash.com" },
+    { name: "Tunets va avokado salati", origin: "Yevropa", price: 52000, img: "https://unsplash.com" }
+  ],
+  "Ichimliklar": [
+    { name: "Ko'k choy (limon va novvot bilan)", origin: "Milliy", price: 10000, img: "https://unsplash.com" },
+    { name: "Qora choy (bergamotli)", origin: "Milliy", price: 10000, img: "https://unsplash.com" },
+    { name: "Muzdek Ayron (rayhonli)", origin: "Milliy", price: 12000, img: "https://unsplash.com" },
+    { name: "Kapuchino (italyan qahvasi)", origin: "Yevropa", price: 22000, img: "https://unsplash.com" },
+    { name: "Latte Makiyato", origin: "Yevropa", price: 24000, img: "https://unsplash.com" },
+    { name: "Amerikano", origin: "Yevropa", price: 18000, img: "https://unsplash.com" },
+    { name: "Yangi siqilgan apelsin sharbati", origin: "Yevropa", price: 28000, img: "https://unsplash.com" },
+    { name: "Klassik Moxito (yalpiz va laym)", origin: "Yevropa", price: 26000, img: "https://unsplash.com" }
+  ],
+  "Shirinliklar": [
+    { name: "Chak-chak (asal va yong'oqli)", origin: "Milliy", price: 22000, img: "https://unsplash.com" },
+    { name: "Pistali Samarqand holvasi", origin: "Milliy", price: 20000, img: "https://unsplash.com" },
+    { name: "Tiramisu (klassik italyan)", origin: "Yevropa", price: 36000, img: "https://unsplash.com" },
+    { name: "Shokoladli fondan (muzqaymoq bilan)", origin: "Yevropa", price: 42000, img: "https://unsplash.com" },
+    { name: "Nyu-York Chizkeyk", origin: "Yevropa", price: 38000, img: "https://unsplash.com" },
+    { name: "Asalli Medovik torti", origin: "Yevropa", price: 30000, img: "https://unsplash.com" },
+    { name: "Napoleon torti", origin: "Yevropa", price: 32000, img: "https://unsplash.com" },
+    { name: "Fransuzcha shokoladli kruassan", origin: "Yevropa", price: 25000, img: "https://unsplash.com" }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem('grandHotelV10')) || {
+  rooms: defaultRooms,
+  guestHistory: [],
+  paymentHistory: [],
+  cash: { naqd: 0, karta: 0, onlayn: 0, bank: 0 }
+};
+
+let role = '';
+let activeTab = 'home';
+let selectedMenuCat = 'Asosiy taomlar';
+let chartPeriod = 'Haftalik';
+
+function save() { localStorage.setItem('grandHotelV10', JSON.stringify(state)); }
+function fmt(n) { return n.toLocaleString('uz-UZ') + " so'm"; }
+
+// KIRISH MANTIQI
+function switchAuth(type) {
+  document.getElementById('tabClient').classList.toggle('active', type === 'client');
+  document.getElementById('tabAdmin').classList.toggle('active', type === 'admin');
+  document.getElementById('clientLoginBox').classList.toggle('hidden', type !== 'client');
+  document.getElementById('adminLoginBox').classList.toggle('hidden', type !== 'admin');
+}
+
+function loginClient() {
+  role = 'MIJOZ';
+  startApp();
+}
+
+function loginAdmin() {
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value.trim();
+  if (u === 'admin' && p === '1234') {
+    role = 'ADMIN';
+    document.getElementById('authErr').textContent = '';
+    startApp();
+  } else {
+    document.getElementById('authErr').textContent = "Login yoki parol xato! (admin / 1234)";
+  }
+}
+
+function logout() {
+  role = '';
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  document.getElementById('themeBtn').textContent = isLight ? '🌙 Tungi' : '☀️ Kunduzgi';
+}
+
+function startApp() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('roleBadge').textContent = role;
+  activeTab = 'home';
+  renderNav();
+  renderPage();
+}
+
+function renderNav() {
+  const tabs = [
+    { id: 'home', label: '🏠 Bosh sahifa' },
+    { id: 'rooms', label: '🏨 Xonalar' },
+    { id: 'book', label: '🔑 Bron va Muddat' },
+    { id: 'pay', label: '💳 To\'lovlar' },
+    { id: 'menu', label: '🍽️ Restoran (32)' }
+  ];
+  if (role === 'ADMIN') {
+    tabs.push({ id: 'history', label: '📜 Tarixlar' });
+    tabs.push({ id: 'finance', label: '📊 Daromadlar' });
+  }
+  document.getElementById('navLinks').innerHTML = tabs.map(t =>
+    `<button class="nav-btn ${activeTab === t.id ? 'active' : ''}" onclick="setTab('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function setTab(id) {
+  activeTab = id;
+  renderNav();
+  renderPage();
+}
+
+function renderPage() {
+  const box = document.getElementById('mainContent');
+
+  if (activeTab === 'home') {
+    box.innerHTML = `
+      <div class="hero">
+        <span class="badge badge-lux" style="width:fit-content; margin-bottom:10px;">★★★★★ 5 YULDUZLI MEHMONXONA VA RESTORAN</span>
+        <h1 style="font-size:34px; margin-bottom:8px;">Grand Hotel & Restaurant'ga Xush Kelibsiz!</h1>
+        <p style="max-width:650px; color:#e2e8f0; margin-bottom:18px;">
+          Ekonom (1 mahal nonushta bepul) va Lyuks (3 mahal ovqatlanish bepul) xonalar, 32 xil Milliy va Yevropa taomlari hamda qulay onlayn to'lov tizimi.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="setTab('rooms')">🏨 Xonalarni ko'rish</button>
+          <button class="btn btn-warning" onclick="setTab('menu')">🍽️ Restoran menyusi</button>
+        </div>
+      </div>`;
+  }
+
+  else if (activeTab === 'rooms') {
+    const visibleRooms = role === 'MIJOZ' ? state.rooms.filter(r => !r.guest) : state.rooms;
+    box.innerHTML = `
+      <div class="card">
+        <h2>🏨 ${role === 'MIJOZ' ? 'Bo\'sh xonalar ro\'yxati' : 'Barcha 15 ta xona holati'}</h2>
+        <p style="color:var(--muted); font-size:13px;">101-108 Ekonom (200,000 so'm — 1 mahal ertalabki nonushta bepul) | 109-115 Lyuks (450,000 so'm — 3 mahal ovqat bepul)</p>
+      </div>
+      <div class="grid">
+        ${visibleRooms.map(r => {
+          const debt = Math.max(0, r.total - r.paid);
+          return `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h3>Xona #${r.num}</h3>
+                <span class="badge ${r.type === 'Lyuks' ? 'badge-lux' : 'badge-eco'}">${r.type}</span>
+              </div>
+              <p>Narxi: <b>${fmt(r.price)}</b> / kun</p>
+              <p style="font-size:13px; color:var(--muted); margin:4px 0;">Bepul ovqat: ${r.type === 'Lyuks' ? '3 mahal/kun' : '1 mahal (ertalab)'}</p>
+              ${!r.guest
+                ? `<span class="badge badge-free">BO'SH</span> <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="setTab('book')">Band qilish</button>`
+                : `<span class="badge badge-busy">BAND: ${r.guest} (${r.days} kun)</span>
+                   <p style="margin-top:8px; font-size:13px;">Jami: ${fmt(r.total)} | Qarz: <b style="color:var(--danger)">${fmt(debt)}</b></p>
+                   ${role === 'ADMIN' ? `<button class="btn btn-danger" style="margin-top:8px; width:100%;" onclick="checkoutRoom(${r.num})">🔓 Xonani bo'shatish</button>` : ''}`
+              }
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  else if (activeTab === 'book') {
+    const freeRooms = state.rooms.filter(r => !r.guest);
+    const busyRooms = state.rooms.filter(r => r.guest);
+    box.innerHTML = `
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+        <div class="card">
+          <h3>🔑 Yangi xona band qilish</h3>
+          <label>Bo'sh xonani tanlang:</label>
+          <select id="bookRoom">
+            ${freeRooms.map(r => `<option value="${r.num}">Xona ${r.num} — ${r.type} (${fmt(r.price)}/kun)</option>`).join('')}
+          </select>
+          <label>Mehmon ismi:</label>
+          <input type="text" id="bookName" placeholder="Masalan: Sardor Aliyev">
+          <label>Telefon raqami:</label>
+          <input type="text" id="bookPhone" placeholder="+998901234567">
+          <label>Necha kunga (5+ kunga 10% chegirma):</label>
+          <input type="number" id="bookDays" value="1" min="1" max="30">
+          <label>Promo-kod (GRAND15 — 15% chegirma):</label>
+          <input type="text" id="bookPromo" placeholder="Ixtiyoriy">
+          <button class="btn btn-success" style="width:100%;" onclick="bookRoom()">✅ Xonani band qilish</button>
+        </div>
+
+        <div class="card">
+          <h3>⏳ Muddatni uzaytirish yoki kamaytirish</h3>
+          <label>Band xonani tanlang:</label>
+          <select id="modRoom">
+            ${busyRooms.length ? busyRooms.map(r => `<option value="${r.num}">Xona ${r.num} — ${r.guest} (${r.days} kun)</option>`).join('') : '<option value="">Band xona yo\'q</option>'}
+          </select>
+          <label>Kunlar soni:</label>
+          <input type="number" id="modDays" value="1" min="1" max="15">
+          <div style="display:flex; gap:10px; margin-top:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="changeDays(1)">➕ Uzaytirish</button>
+            <button class="btn btn-warning" style="flex:1;" onclick="changeDays(-1)">➖ Kamaytirish</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  else if (activeTab === 'pay') {
+    const busyRooms = state.rooms.filter(r => r.guest);
+    box.innerHTML = `
+      <div class="card" style="max-width:650px; margin:0 auto;">
+        <h3>💳 Xavfsiz To'lov Bo'limi</h3>
+        <label>Band xonani tanlang:</label>
+        <select id="payRoom" onchange="updatePayInfo()">
+          ${busyRooms.length ? busyRooms.map(r => `<option value="${r.num}">Xona ${r.num} — ${r.guest} (Qarz: ${fmt(Math.max(0, r.total - r.paid))})</option>`).join('') : '<option value="">Band xona yo\'q</option>'}
+        </select>
+        <label>To'lov usuli:</label>
+        <select id="payMethod" onchange="togglePayExtra()">
+          <option value="Naqd pul">💵 Naqd pul (Avtomatik qaytim hisobi)</option>
+          <option value="Plastik karta">💳 Plastik karta (Uzcard / Humo / Visa)</option>
+          <option value="Payme / Click QR">📱 Payme / Click / Uzum (Skanerlanadigan QR-kod)</option>
+          <option value="Bank o'tkazmasi">🏦 Bank o'tkazmasi (STIR / Hisob-faktura)</option>
+        </select>
+        <div id="payExtra"></div>
+        <label>To'lanadigan summa (so'm):</label>
+        <input type="number" id="payAmount" placeholder="Summani kiriting">
+        <button class="btn btn-success" style="width:100%;" onclick="processPayment()">✅ To'lovni tasdiqlash</button>
+        <div id="payResult" style="margin-top:14px;"></div>
+      </div>`;
+    if (busyRooms.length) { updatePayInfo(); togglePayExtra(); }
+  }
+
+  else if (activeTab === 'menu') {
+    const busyRooms = state.rooms.filter(r => r.guest);
+    const cats = Object.keys(menuData);
+    box.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>🍽️ Restoran Menyusi (32 ta Milliy va Yevropa taomlari)</h2>
+            <p style="color:var(--muted); font-size:13px;">Ekonom xonaga kuniga 1 mahal ertalabki nonushta, Lyuks xonaga 3 mahal ovqat bepul!</p>
+          </div>
+          <div style="min-width:250px;">
+            <select id="orderRoom" style="margin:0;">
+              ${busyRooms.length ? busyRooms.map(r => `<option value="${r.num}">Xona #${r.num} — ${r.guest} (${r.type})</option>`).join('') : '<option value="">Avval xona band qiling</option>'}
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+          ${cats.map(c => `<button class="nav-btn ${selectedMenuCat === c ? 'active' : ''}" onclick="selectedMenuCat='${c}'; renderPage();">${c} (8)</button>`).join('')}
+        </div>
+      </div>
+      <div class="grid">
+        ${menuData[selectedMenuCat].map((item, idx) => `
+          <div class="card">
+            <img src="${item.img}" class="food-img" alt="${item.name}">
+            <span class="badge ${item.origin === 'Milliy' ? 'badge-eco' : 'badge-lux'}">${item.origin}</span>
+            <h4 style="margin:8px 0;">${item.name}</h4>
+            <p style="font-weight:700; color:var(--success); margin-bottom:10px;">${fmt(item.price)}</p>
+            <button class="btn btn-primary" style="width:100%;" onclick="orderFood('${selectedMenuCat}', ${idx})">🛒 Buyurtma berish</button>
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  else if (activeTab === 'history' && role === 'ADMIN') {
+    box.innerHTML = `
+      <div class="card">
+        <h3>📜 Mijozlar tarixi (Arxiv)</h3>
+        <table>
+          <tr><th>Sana</th><th>Xona</th><th>Mehmon</th><th>Telefon</th><th>Muddat</th><th>Jami summa</th><th>Holat</th></tr>
+          ${state.guestHistory.map(g => `<tr><td>${g.date}</td><td>#${g.num} (${g.type})</td><td>${g.guest}</td><td>${g.phone}</td><td>${g.days} kun</td><td>${fmt(g.total)}</td><td>${g.status}</td></tr>`).join('') || '<tr><td colspan="7">Hozircha arxiv bo\'sh</td></tr>'}
+        </table>
+      </div>
+      <div class="card">
+        <h3>🧾 To'lovlar tarixi (Kassa jurnali)</h3>
+        <table>
+          <tr><th>Chek ID</th><th>Sana</th><th>Xona</th><th>Mehmon</th><th>To'lov turi</th><th>Summa</th></tr>
+          ${state.paymentHistory.map(p => `<tr><td><b>#${p.id}</b></td><td>${p.date}</td><td>#${p.num}</td><td>${p.guest}</td><td>${p.method}</td><td style="color:var(--success)">+${fmt(p.amount)}</td></tr>`).join('') || '<tr><td colspan="6">Hozircha to\'lovlar yo\'q</td></tr>'}
+        </table>
+      </div>`;
+  }
+
+  else if (activeTab === 'finance' && role === 'ADMIN') {
+    const bases = { Haftalik: 2500000, Oylik: 11000000, Yillik: 135000000 };
+    const base = bases[chartPeriod];
+    const totalCash = state.cash.naqd + state.cash.karta + state.cash.onlayn + state.cash.bank;
+    const diff = (((totalCash - base) / base) * 100).toFixed(1);
+    const maxVal = Math.max(base, totalCash, 1);
+
+    box.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2>📊 Moliyaviy Hisobot va Grafik (${chartPeriod})</h2>
+          <div>
+            ${['Haftalik', 'Oylik', 'Yillik'].map(p => `<button class="nav-btn ${chartPeriod === p ? 'active' : ''}" onclick="chartPeriod='${p}'; renderPage();">${p}</button>`).join('')}
+          </div>
+        </div>
+        <div class="grid" style="margin-top:16px;">
+          <div class="card">💵 Naqd kassa: <b>${fmt(state.cash.naqd)}</b></div>
+          <div class="card">💳 Plastik karta: <b>${fmt(state.cash.karta)}</b></div>
+          <div class="card">📱 Payme/Click: <b>${fmt(state.cash.onlayn)}</b></div>
+          <div class="card">🏦 Bank STIR: <b>${fmt(state.cash.bank)}</b></div>
+        </div>
+        <p style="margin:12px 0;">Jami tushum: <b>${fmt(totalCash)}</b> | O'tgan davr bazasi: <b>${fmt(base)}</b> | Farq: <b style="color:${diff >= 0 ? 'var(--success)' : 'var(--danger)'}">${diff >= 0 ? '+' : ''}${diff}%</b></p>
+        <p>O'tgan davr bazasi (${fmt(base)})</p>
+        <div class="bar-bg"><div class="bar-fill" style="width:${(base/maxVal)*100}%; background:#3b82f6;"></div></div>
+        <p>Joriy jami kassa (${fmt(totalCash)})</p>
+        <div class="bar-bg"><div class="bar-fill" style="width:${(totalCash/maxVal)*100}%; background:#10b981;"></div></div>
+      </div>`;
+  }
+}
+
+// FUNKSIYALAR
+function bookRoom() {
+  const num = +document.getElementById('bookRoom').value;
+  const name = document.getElementById('bookName').value.trim();
+  const phone = document.getElementById('bookPhone').value.trim();
+  const days = +document.getElementById('bookDays').value;
+  const promo = document.getElementById('bookPromo').value.trim().toUpperCase();
+  if (!name || days < 1) return alert("Ism va kunni to'g'ri kiriting!");
+
+  const r = state.rooms.find(x => x.num === num);
+  let disc = (days >= 5 ? 10 : 0) + (promo === 'GRAND15' ? 15 : 0);
+  const raw = r.price * days;
+  r.guest = name; r.phone = phone; r.days = days;
+  r.total = raw - (raw * disc / 100); r.paid = 0; r.freeUsed = 0;
+  save();
+  alert(`Xona #${num} ${name} nomiga band qilindi! Jami: ${fmt(r.total)}`);
+  setTab('rooms');
+}
+
+function changeDays(dir) {
+  const num = +document.getElementById('modRoom').value;
+  const d = +document.getElementById('modDays').value;
+  const r = state.rooms.find(x => x.num === num);
+  if (!r || d < 1) return;
+  if (dir === -1 && r.days - d < 1) return alert("Kamida 1 kun qolishi kerak!");
+  r.days += dir * d;
+  r.total = Math.max(0, r.total + dir * d * r.price);
+  save();
+  alert(`Xona #${num} muddati yangilandi: ${r.days} kun. Yangi hisob: ${fmt(r.total)}`);
+  renderPage();
+}
+
+function updatePayInfo() {
+  const num = +document.getElementById('payRoom').value;
+  const r = state.rooms.find(x => x.num === num);
+  if (r) document.getElementById('payAmount').value = Math.max(0, r.total - r.paid);
+}
+
+function togglePayExtra() {
+  const m = document.getElementById('payMethod').value;
+  const amt = document.getElementById('payAmount')?.value || 0;
+  const div = document.getElementById('payExtra');
+  if (m === 'Plastik karta') {
+    div.innerHTML = `<input type="text" id="cardLast4" placeholder="Karta oxirgi 4 raqami (masalan: 4512)">`;
+  } else if (m === 'Payme / Click QR') {
+    const qrData = encodeURIComponent(`GrandHotel|Summa:${amt}`);
+    div.innerHTML = `<div style="text-align:center; padding:10px; background:#fff; color:#000; border-radius:8px; margin-bottom:10px;">
+      <img src="https://qrserver.com{qrData}" alt="QR"><br>
+      <small>Payme / Click ilovasida skanerlang</small>
+    </div>`;
+  } else if (m === "Bank o'tkazmasi") {
+    div.innerHTML = `<input type="text" id="bankStir" placeholder="Tashkilot STIR (INN — 9 raqam)">`;
+  } else {
+    div.innerHTML = '';
+  }
+}
+
+function processPayment() {
+  const num = +document.getElementById('payRoom').value;
+  const method = document.getElementById('payMethod').value;
+  let amt = +document.getElementById('payAmount').value;
+  const r = state.rooms.find(x => x.num === num);
+  if (!r || amt <= 0) return;
+
+  const debt = Math.max(0, r.total - r.paid);
+  if (debt === 0) return alert("Bu xonaning qarzi to'liq yopilgan!");
+  let change = 0;
+  if (amt > debt) { change = amt - debt; amt = debt; }
+
+  r.paid += amt;
+  if (method === 'Naqd pul') state.cash.naqd += amt;
+  else if (method === 'Plastik karta') state.cash.karta += amt;
+  else if (method === 'Payme / Click QR') state.cash.onlayn += amt;
+  else state.cash.bank += amt;
+
+  const chkId = 'CHK-' + Math.floor(10000 + Math.random() * 89999);
+  state.paymentHistory.unshift({
+    id: chkId, date: new Date().toLocaleString('uz-UZ'),
+    num: r.num, guest: r.guest, method, amount: amt
+  });
+  save();
+  document.getElementById('payResult').innerHTML = `
+    <div class="card" style="border-color:var(--success);">
+      ✅ To'lov qabul qilindi! Chek ID: <b>#${chkId}</b> | To'landi: <b>${fmt(amt)}</b>
+      ${change > 0 ? `<br>🪙 Qaytim: <b>${fmt(change)}</b>` : ''}
+    </div>`;
+  updatePayInfo();
+}
+
+function orderFood(cat, idx) {
+  const num = +document.getElementById('orderRoom')?.value;
+  const r = state.rooms.find(x => x.num === num);
+  if (!r) return alert("Avval xona band qiling!");
+  const item = menuData[cat][idx];
+  const limit = r.days * (r.type === 'Lyuks' ? 3 : 1);
+
+  if (r.freeUsed < limit) {
+    r.freeUsed++;
+    alert(`🎁 ${item.name} — ${r.type} tarif bo'yicha BEPUL buyurtma qilindi! (Yana ${limit - r.freeUsed} ta bepul limit qoldi)`);
+  } else {
+    r.total += item.price;
+    alert(`💳 ${item.name} — +${fmt(item.price)} xona hisobiga qo'shildi!`);
+  }
+  save();
+}
+
+function checkoutRoom(num) {
+  const r = state.rooms.find(x => x.num === num);
+  if (!r) return;
+  const debt = Math.max(0, r.total - r.paid);
+  if (debt > 0 && !confirm(`Diqqat! Mijozning ${fmt(debt)} qarzi bor. Baribir xonani bo'shatasizmi?`)) return;
+
+  state.guestHistory.unshift({
+    date: new Date().toLocaleDateString('uz-UZ'),
+    num: r.num, type: r.type, guest: r.guest, phone: r.phone,
+    days: r.days, total: r.total, status: debt === 0 ? "To'langan" : `Qarz: ${fmt(debt)}`
+  });
+  r.guest = ''; r.phone = ''; r.days = 0; r.total = 0; r.paid = 0; r.freeUsed = 0;
+  save();
+  renderPage();
+}
+</script>
+</body>
+</html>
